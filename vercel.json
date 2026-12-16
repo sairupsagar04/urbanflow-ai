@@ -1,0 +1,13 @@
+﻿{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm install",
+  "buildCommand": "node scripts/assemble-model.mjs && npx vite build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "https://urbanflow-ai-api.onrender.com/api/$1" },
+    { "source": "/health", "destination": "https://urbanflow-ai-api.onrender.com/health" },
+    { "source": "/ready", "destination": "https://urbanflow-ai-api.onrender.com/ready" },
+    { "source": "/((?!assets/|models/).*)", "destination": "/index.html" }
+  ]
+}
