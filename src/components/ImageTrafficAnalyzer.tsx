@@ -312,7 +312,7 @@ export const ImageTrafficAnalyzer: React.FC<{
       const data = await res.json();
       if (!res.ok) {
         setGeminiState('unavailable');
-        setGeminiMessage(data?.error ?? `Request failed (${res.status})`);
+        setGeminiMessage(data?.error?.message ?? `Request failed (${res.status})`);
         return;
       }
       setGeminiEstimates(data.estimates ?? {});
