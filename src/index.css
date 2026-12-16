@@ -1,0 +1,220 @@
+@import "tailwindcss";
+
+/* ============================================================
+   UrbanFlow AI — Commercial design system
+   Midnight graphite foundations, layered charcoal surfaces,
+   fine borders, restrained signal-amber accent. Severity is
+   the only saturated colour language; everything else is
+   graphite, steel and paper. No gradients as decoration,
+   no glassmorphism, no glowing cards.
+   ============================================================ */
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --color-graphite-950: #07090c; /* app background */
+  --color-graphite-900: #0b0e13; /* navigation */
+  --color-graphite-850: #0f1319; /* workspace */
+  --color-graphite-800: #141a22; /* panel */
+  --color-graphite-750: #19212c; /* raised panel */
+  --color-graphite-700: #202a37; /* hover / inset */
+  --color-line: #232e3d;         /* fine border */
+  --color-line-soft: #1a222e;    /* hairline divider */
+  --color-paper: #e8ebef;        /* primary text */
+  --color-steel: #a3aebc;        /* secondary text */
+  --color-faint: #6e7b8c;        /* tertiary / labels */
+  --color-signal: #e9a13b;       /* signal amber — sparing accent */
+  --color-signal-dim: #8a6420;
+  --color-steel-blue: #6b93c4;   /* informational / links */
+  --color-sev-critical: #e5484d;
+  --color-sev-high: #e07b39;
+  --color-sev-moderate: #d9a441;
+  --color-sev-low: #3d9d74;
+  --color-sev-info: #6b93c4;
+}
+
+:root {
+  --uf-bg: #07090c;
+  --uf-nav: #0b0e13;
+  --uf-workspace: #0f1319;
+  --uf-panel: #141a22;
+  --uf-raised: #19212c;
+  --uf-inset: #0c1016;
+  --uf-line: #232e3d;
+  --uf-line-soft: #1a222e;
+  --uf-paper: #e8ebef;
+  --uf-steel: #a3aebc;
+  --uf-faint: #6e7b8c;
+  --uf-signal: #e9a13b;
+  --uf-radius: 6px;
+  --uf-radius-sm: 4px;
+  --uf-shadow-panel: 0 1px 0 rgba(255,255,255,0.03) inset, 0 8px 24px rgba(0,0,0,0.35);
+}
+
+html { color-scheme: dark; }
+body {
+  background: var(--uf-bg);
+  color: var(--uf-paper);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgba(233,161,59,0.85); color: #14100a; }
+html { scrollbar-color: #2b3646 var(--uf-bg); }
+* { scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #2b3646; border: 2px solid var(--uf-bg); border-radius: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+:focus-visible { outline: 2px solid var(--uf-signal); outline-offset: 2px; border-radius: 2px; }
+button, a, select, input, textarea { transition: background-color .14s ease, color .14s ease, border-color .14s ease, opacity .14s ease; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* ---------- Primitives (used via ui.tsx and directly) ---------- */
+
+.uf-panel {
+  background: var(--uf-panel);
+  border: 1px solid var(--uf-line-soft);
+  border-radius: var(--uf-radius);
+  box-shadow: var(--uf-shadow-panel);
+}
+.uf-panel-raised { background: var(--uf-raised); border: 1px solid var(--uf-line); border-radius: var(--uf-radius); }
+.uf-inset { background: var(--uf-inset); border: 1px solid var(--uf-line-soft); border-radius: var(--uf-radius-sm); }
+
+.uf-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--uf-faint);
+}
+.uf-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--uf-paper); }
+.uf-page-title { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; color: var(--uf-paper); }
+.uf-sub { font-size: 12.5px; color: var(--uf-steel); }
+.uf-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.uf-kpi { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 600; letter-spacing: -0.03em; color: var(--uf-paper); line-height: 1.1; }
+
+.uf-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 13px; border-radius: var(--uf-radius-sm);
+  border: 1px solid var(--uf-line); background: var(--uf-raised);
+  color: var(--uf-paper); font-size: 12.5px; font-weight: 550;
+  cursor: pointer; white-space: nowrap;
+}
+.uf-btn:hover { background: #202a37; border-color: #2e3b4f; }
+.uf-btn:disabled { opacity: .45; cursor: not-allowed; }
+.uf-btn-primary { background: var(--uf-signal); border-color: #c9852a; color: #1a1306; font-weight: 650; }
+.uf-btn-primary:hover { background: #f2ae4e; border-color: #d99a35; }
+.uf-btn-ghost { background: transparent; border-color: transparent; color: var(--uf-steel); }
+.uf-btn-ghost:hover { background: rgba(255,255,255,0.04); color: var(--uf-paper); border-color: transparent; }
+.uf-btn-danger { background: rgba(229,72,77,0.12); border-color: rgba(229,72,77,0.45); color: #f08387; }
+.uf-btn-danger:hover { background: rgba(229,72,77,0.2); border-color: rgba(229,72,77,0.65); }
+
+.uf-input, .uf-select {
+  background: var(--uf-inset); border: 1px solid var(--uf-line);
+  border-radius: var(--uf-radius-sm); color: var(--uf-paper);
+  padding: 7px 10px; font-size: 13px; outline: none;
+}
+.uf-input:focus, .uf-select:focus { border-color: var(--uf-signal); }
+.uf-input::placeholder { color: var(--uf-faint); }
+
+.uf-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.uf-table th {
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--uf-faint);
+  text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--uf-line);
+  background: rgba(255,255,255,0.015); white-space: nowrap;
+}
+.uf-table td { padding: 10px 14px; border-bottom: 1px solid var(--uf-line-soft); color: var(--uf-steel); vertical-align: middle; }
+.uf-table td:first-child { color: var(--uf-paper); }
+.uf-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+.uf-table .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.uf-table th.num { text-align: right; }
+
+/* Severity + provenance chips: square, technical, never pill-glow */
+.uf-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 2.5px 8px; border-radius: 3px; border: 1px solid;
+  white-space: nowrap;
+}
+.uf-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.uf-sev-critical { color: #f08387; border-color: rgba(229,72,77,.5); background: rgba(229,72,77,.1); }
+.uf-sev-high { color: #eda06a; border-color: rgba(224,123,57,.5); background: rgba(224,123,57,.1); }
+.uf-sev-moderate { color: #e3bc6b; border-color: rgba(217,164,65,.45); background: rgba(217,164,65,.09); }
+.uf-sev-low { color: #5cb98f; border-color: rgba(61,157,116,.45); background: rgba(61,157,116,.09); }
+.uf-sev-info { color: #93b4d8; border-color: rgba(107,147,196,.45); background: rgba(107,147,196,.09); }
+.uf-sev-neutral { color: var(--uf-steel); border-color: var(--uf-line); background: rgba(255,255,255,.03); }
+
+/* Data provenance: observed / synthetic / simulated / estimated / AI */
+.uf-prov {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 3px; border: 1px dashed;
+  white-space: nowrap;
+}
+.uf-prov-synthetic { color: #e3bc6b; border-color: rgba(217,164,65,.55); background: rgba(217,164,65,.06); }
+.uf-prov-simulated { color: #c39bd8; border-color: rgba(166,124,196,.55); background: rgba(166,124,196,.07); }
+.uf-prov-observed { color: #5cb98f; border-color: rgba(61,157,116,.55); background: rgba(61,157,116,.06); }
+.uf-prov-estimated { color: #93b4d8; border-color: rgba(107,147,196,.55); background: rgba(107,147,196,.06); }
+.uf-prov-ai { color: #d8a7c3; border-color: rgba(196,124,166,.55); background: rgba(196,124,166,.06); }
+
+/* Status pulse — only ever rendered when a real feed state backs it */
+@keyframes uf-pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.uf-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #3d9d74; animation: uf-pulse 2s ease-in-out infinite; flex: none; }
+.uf-live-dot.amber { background: var(--uf-signal); }
+.uf-live-dot.red { background: #e5484d; }
+.uf-live-dot.off { background: #4a5769; animation: none; }
+
+@keyframes uf-fade-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.uf-page { animation: uf-fade-in .22s ease both; }
+
+@keyframes uf-spin { to { transform: rotate(360deg); } }
+.uf-spinner {
+  width: 15px; height: 15px; border-radius: 50%; flex: none;
+  border: 2px solid var(--uf-line); border-top-color: var(--uf-signal);
+  animation: uf-spin .7s linear infinite;
+}
+
+/* Leaflet dark operations theme */
+.leaflet-container { background: #0a0e13; font-family: var(--font-sans); outline: none; }
+.leaflet-bar { border: 1px solid var(--uf-line) !important; border-radius: var(--uf-radius-sm) !important; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.45) !important; }
+.leaflet-bar a { background: var(--uf-raised) !important; color: var(--uf-paper) !important; border-bottom: 1px solid var(--uf-line-soft) !important; }
+.leaflet-bar a:hover { background: #202a37 !important; }
+.leaflet-control-attribution { background: rgba(7,9,12,.78) !important; color: var(--uf-faint) !important; font-size: 9.5px !important; padding: 2px 7px; }
+.leaflet-control-attribution a { color: var(--uf-steel) !important; }
+.leaflet-popup-content-wrapper { background: var(--uf-raised); color: var(--uf-paper); border: 1px solid var(--uf-line); border-radius: var(--uf-radius); box-shadow: 0 14px 36px rgba(0,0,0,.55); }
+.leaflet-popup-tip { background: var(--uf-raised); border: 1px solid var(--uf-line); }
+.leaflet-popup-content { margin: 0; line-height: 1.45; }
+.leaflet-popup-close-button { color: var(--uf-steel) !important; padding: 6px 8px 0 0 !important; }
+
+/* Recharts: quiet axes, technical tooltip */
+.recharts-cartesian-axis-tick text { fill: var(--uf-faint); font-family: var(--font-mono); font-size: 10.5px; }
+.recharts-cartesian-grid line { stroke: rgba(255,255,255,0.045); }
+.recharts-tooltip-wrapper { outline: none !important; }
+
+
+/* Print: reports/methodology as light documents */
+@media print {
+  body { background: #fff; color: #111; }
+  .uf-panel, .uf-panel-raised, .uf-inset { background: #fff !important; border-color: #ccc !important; box-shadow: none !important; }
+  .uf-title, .uf-page-title, .uf-kpi, .text-paper { color: #111 !important; }
+  .uf-sub, .text-steel { color: #333 !important; }
+  .uf-eyebrow, .text-faint { color: #555 !important; }
+  .uf-table th { background: #f2f2f2; color: #333; border-color: #bbb; }
+  .uf-table td { color: #222; border-color: #ddd; }
+  .uf-table td:first-child { color: #111; }
+}
+
+/* Dark basemap treatment for keyless OpenStreetMap tiles.
+   CARTO basemaps watermark unauthenticated tiles ("API KEY REQUIRED"),
+   so the map uses OSM standard tiles inverted to a graphite dark theme.
+   Only the tile pane is filtered; markers/labels/popups are unaffected. */
+.uf-dark-tiles {
+  filter: invert(92%) hue-rotate(185deg) brightness(0.92) contrast(0.94) saturate(0.55);
+}

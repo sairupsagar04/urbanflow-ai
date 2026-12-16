@@ -1,0 +1,56 @@
+# UrbanFlow AI full stack: app + Postgres + Redis.
+#   docker compose up --build
+# Then open http://localhost:3000 (API docs at /api/docs).
+# Kill Redis to see degraded mode: docker compose stop redis
+# (analytics keep working on the in-memory cache; /ready reports it).
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://urbanflow:urbanflow@db:5432/urbanflow
+      REDIS_URL: redis://redis:6379
+      # Optional: enables the labelled Gemini secondary estimate.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      CORS_ORIGINS: http://localhost:3000
+      JWT_SECRET: ${JWT_SECRET:-demo-only-secret-change-in-production}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: urbanflow
+      POSTGRES_PASSWORD: urbanflow
+      POSTGRES_DB: urbanflow
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U urbanflow -d urbanflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:

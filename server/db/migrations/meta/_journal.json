@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797405866433,
+      "tag": "0000_init_phase2",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797407404291,
+      "tag": "0001_phase3_workflow",
+      "breakpoints": true
+    }
+  ]
+}

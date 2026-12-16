@@ -1,0 +1,6 @@
+{
+  "name": "UrbanFlow AI – Traffic Congestion Analyzer & Signal Timing Recommendation System",
+  "description": "AI-powered vision-based traffic density detection, 4-direction road image analysis, dynamic green signal timing recommendation, bottleneck detection, and queue simulation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
