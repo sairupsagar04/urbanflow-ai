@@ -49,8 +49,8 @@ export function useLiveFeed(accessToken: string | null, enabled: boolean) {
 
     const connect = () => {
       setConnection(attempt === 0 ? 'connecting' : 'reconnecting');
-      const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
-      const ws = new WebSocket(`${proto}://${window.location.host}/api/v1/feed`);
+      const wsBase = window.location.hostname.endsWith('.vercel.app') ? 'wss://urbanflow-ai-api.onrender.com' : (window.location.protocol === 'https:' ? 'wss' : 'ws') + '://' + window.location.host;
+      const ws = new WebSocket(wsBase + '/api/v1/feed');
       wsRef.current = ws;
       ws.onopen = () => {
         attempt = 0;
