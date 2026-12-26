@@ -91,6 +91,36 @@ describe('Webster signal optimization', () => {
     expect(t.north_green + t.south_green + t.east_green + t.west_green).toBe(104);
   });
 
+  it('NaN/negative demand and bad lanes never poison the green split', () => {
+    const [r] = generateSignalRecommendations([
+      rec({ approach: 'North', vehicles_per_minute: Number.NaN, lanes: Number.NaN }),
+      rec({ approach: 'South', vehicles_per_minute: -40, lanes: 0 }),
+      rec({ approach: 'East', vehicles_per_minute: 50 }),
+      rec({ approach: 'West', vehicles_per_minute: 50 }),
+    ]);
+    const t = r.recommended_timing;
+    for (const g of [t.north_green, t.south_green, t.east_green, t.west_green]) {
+      expect(Number.isFinite(g)).toBe(true);
+      expect(g).toBeGreaterThanOrEqual(15);
+      expect(g).toBeLessThanOrEqual(65);
+    }
+    expect(t.north_green + t.south_green + t.east_green + t.west_green).toBe(104);
+  });
+
+  it('oversaturated junction (flow ratio >= 1) is flagged, not sold as equilibrium', () => {
+    // 4 approaches x 84 veh/min on 3 lanes = flow ratio 1.0 each, Y = 4.
+    const [r] = generateSignalRecommendations(fourApproaches([84, 84, 84, 84]));
+    expect(r.confidence).toBe('Low');
+    expect(r.rationale).toContain('Oversaturated');
+    expect(r.rationale).toContain('no green split');
+  });
+
+  it('light demand keeps High confidence and no oversaturation warning', () => {
+    const [r] = generateSignalRecommendations(fourApproaches([10, 10, 10, 10]));
+    expect(r.confidence).toBe('High');
+    expect(r.rationale).not.toContain('Oversaturated');
+  });
+
   it('custom cycle and lost time are honoured', () => {
     const [r] = generateSignalRecommendations(fourApproaches([50, 50, 50, 50]), {
       totalCycleTimeSec: 90,

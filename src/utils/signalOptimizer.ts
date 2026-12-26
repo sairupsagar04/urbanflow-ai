@@ -2,6 +2,14 @@ import { SignalRecommendation, TimingConfig, TrafficRecord } from '../types';
 import { getIntersectionName, SATURATION_FLOW_PER_LANE_VPM } from './trafficAnalytics';
 import { HYDERABAD_INTERSECTIONS } from '../data/demoDataset';
 
+// Uploaded/detected demand can carry NaN, negatives or missing lanes;
+// unsanitized, one bad row turns every green split NaN. Invalid demand
+// counts as no demand, invalid lanes fall back to the 2-lane default.
+const sanitizeVpm = (vpm: number): number =>
+  Number.isFinite(vpm) && vpm > 0 ? vpm : 0;
+const sanitizeLanes = (lanes: number): number =>
+  Number.isFinite(lanes) && lanes >= 1 ? Math.floor(lanes) : 2;
+
 export interface OptimizationOptions {
   totalCycleTimeSec?: number; // Default 120s
   minGreenSec?: number; // Default 15s
@@ -57,11 +65,12 @@ export function generateSignalRecommendations(
     const appKey = r.approach ? (r.approach.charAt(0).toUpperCase() + r.approach.slice(1).toLowerCase()) : 'North';
     const current = intersectionDemands[r.intersection_id][appKey] || {
       peakVpm: 0,
-      lanes: r.lanes || 2,
+      lanes: sanitizeLanes(r.lanes),
       roadName: r.road_name || `${appKey} Approach`,
     };
-    if (r.vehicles_per_minute > current.peakVpm) {
-      current.peakVpm = r.vehicles_per_minute;
+    const vpm = sanitizeVpm(r.vehicles_per_minute);
+    if (vpm > current.peakVpm) {
+      current.peakVpm = vpm;
     }
     intersectionDemands[r.intersection_id][appKey] = current;
   });
@@ -143,7 +152,14 @@ export function generateSignalRecommendations(
     const dominantRecG = (recommendedTiming as any)[`${dominantApp.toLowerCase()}_green`];
     const deltaG = dominantRecG - dominantCurrentG;
 
-    const rationale = `${dominantRoad} (${dominantApp} Approach) handles critical peak demand (${Math.round((demands[dominantApp]?.peakVpm || 30))} veh/min). Increasing green split from ${dominantCurrentG}s to ${dominantRecG}s (${deltaG >= 0 ? '+' : ''}${deltaG}s) balances volume-to-capacity ratios across all approaches under Webster equilibrium rules.`;
+    // Webster: when total flow ratio Y >= 1, demand exceeds what any
+    // green split inside this cycle can discharge — queues grow every
+    // cycle regardless. Say so instead of claiming equilibrium.
+    const oversaturated = totalFlowRatio >= 1;
+    const rationale = `${dominantRoad} (${dominantApp} Approach) handles critical peak demand (${Math.round((demands[dominantApp]?.peakVpm || 30))} veh/min). Increasing green split from ${dominantCurrentG}s to ${dominantRecG}s (${deltaG >= 0 ? '+' : ''}${deltaG}s) balances volume-to-capacity ratios across all approaches under Webster equilibrium rules.` +
+      (oversaturated
+        ? ` Oversaturated: total flow ratio ${totalFlowRatio.toFixed(2)} >= 1, so no green split within a ${cycleTime}s cycle can clear these queues — a longer cycle, added capacity or demand reduction is required.`
+        : '');
 
     let coordination = `Synchronize with adjacent signals along ${intersection.corridor} using a 12-18 second offset to facilitate platooned arterial flow.`;
     if (intersection.id === 'HYD-INT-01' || intersection.id === 'HYD-INT-02') {
@@ -160,7 +176,7 @@ export function generateSignalRecommendations(
       rationale,
       corridor_coordination: coordination,
       critical_movement: `${dominantApp} (${dominantRoad})`,
-      confidence: totalFlowRatio > 1.2 ? 'Medium' : 'High',
+      confidence: oversaturated ? 'Low' : totalFlowRatio > 0.85 ? 'Medium' : 'High',
       synthetic_input_flag: true,
     });
   });
@@ -224,11 +240,11 @@ export function calculateTimePeriodGreenSplits(
     const existing = timeMap[formattedTime][appKey];
     if (!existing) {
       timeMap[formattedTime][appKey] = {
-        vpm: Math.max(0, r.vehicles_per_minute || 0),
-        lanes: Math.max(1, r.lanes || 2),
+        vpm: sanitizeVpm(r.vehicles_per_minute),
+        lanes: sanitizeLanes(r.lanes),
       };
     } else {
-      existing.vpm = Math.max(existing.vpm, r.vehicles_per_minute || 0);
+      existing.vpm = Math.max(existing.vpm, sanitizeVpm(r.vehicles_per_minute));
     }
   });
 
